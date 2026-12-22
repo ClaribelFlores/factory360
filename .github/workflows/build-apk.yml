@@ -22,19 +22,19 @@ jobs:
           distribution: 'temurin'
           java-version: '17'
 
-      - name: Configurar Android SDK
-        uses: android-actions/setup-android@v3
-        with:
-          accept-android-sdk-licenses: true
-
       - name: Instalar dependencias
         run: npm ci || npm install
 
       - name: Sincronizar Capacitor con Android
         run: npx cap sync android
 
-      - name: Dar permisos a gradlew
-        run: chmod +x android/gradlew
+      - name: Dar permisos y aceptar licencias SDK
+        run: |
+          chmod +x android/gradlew
+          SDK_DIR="${ANDROID_HOME:-$ANDROID_SDK_ROOT}"
+          if [ -x "$SDK_DIR/cmdline-tools/latest/bin/sdkmanager" ]; then
+            yes | "$SDK_DIR/cmdline-tools/latest/bin/sdkmanager" --sdk_root="$SDK_DIR" --licenses || true
+          fi
 
       - name: Compilar APK debug
         working-directory: android
